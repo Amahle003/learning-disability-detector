@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<h1>Create a student account</h1>
+<p>Lecturer and support accounts are set up by support staff.</p>
+<form method="post" class="form" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.name, autocomplete="name") }}
+  {{ field(form.email, autocomplete="email") }}
+  {{ field(form.password, hint="At least 10 characters, with a letter and a number.", autocomplete="new-password") }}
+  {{ field(form.confirm, autocomplete="new-password") }}
+  <div class="field check">
+    <label>{{ form.consent() }} {{ form.consent.label.text }}</label>
+    {% for e in form.consent.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+  </div>
+  {{ form.submit(class="btn") }}
+</form>
+<p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}My results{% endblock %}
+{% block content %}
+<h1>Hello, {{ current_user.name.split()[0] }}</h1>
+
+{% if not assessments %}
+  <p class="lead">You haven't taken the questionnaire yet. It has 30 short statements and takes about 10 minutes.</p>
+  <p><a class="btn" href="{{ url_for('student.take_assessment') }}">Start the questionnaire</a></p>
+{% else %}
+  <p><a class="btn" href="{{ url_for('student.take_assessment') }}">Take it again</a></p>
+  <h2>Your results</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Date</th><th scope="col">Overall level</th><th scope="col">Support status</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+      <tbody>
+      {% for a in assessments %}
+        <tr>
+          <td>{{ a.created_at|date }}</td>
+          <td><span class="tag tag-{{ a.risk_level }}">{{ a.risk_level|band_label }}</span></td>
+          <td>{{ a.status_label }}</td>
+          <td class="row-actions">
+            <a href="{{ url_for('student.result', assessment_id=a.id) }}">View result</a>
+            <form method="post" action="{{ url_for('student.delete_result', assessment_id=a.id) }}" class="inline">
+              {{ csrf() }}<button class="linkbtn danger" type="submit" data-confirm="Delete this result permanently?">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<section class="panel">
+  <h2>Who can see my results?</h2>
+  <p>Support staff can see your answers and results so they can help you. Lecturers see nothing unless you choose to share. If you do, they only see classroom adjustments based on your latest result, never your scores or answers.</p>
+  <form method="post" action="{{ url_for('student.sharing') }}">
+    {{ csrf() }}
+    <label class="switch"><input type="checkbox" name="share" {% if current_user.share_with_lecturers %}checked{% endif %}> Share classroom adjustments with my lecturers</label>
+    <button class="btn secondary" type="submit">Save choice</button>
+  </form>
+</section>
+{% endblock %}

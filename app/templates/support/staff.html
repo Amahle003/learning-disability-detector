@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Staff accounts{% endblock %}
+{% block content %}
+<h1>Staff accounts</h1>
+<form method="post" class="form" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.name) }}
+  {{ field(form.email) }}
+  {{ field(form.role) }}
+  {{ field(form.password, hint="At least 10 characters, with a letter and a number. Share it with them securely.", autocomplete="new-password") }}
+  {{ form.submit(class="btn") }}
+</form>
+
+<h2>Current staff</h2>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th></tr></thead>
+    <tbody>{% for u in staff_users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role|capitalize }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

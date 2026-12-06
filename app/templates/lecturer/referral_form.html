@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Refer a student{% endblock %}
+{% block content %}
+<h1>Refer a student to support</h1>
+<p>Describe what you've noticed, such as patterns in their work or behaviour in class. Stick to observations rather than guesses about a diagnosis.</p>
+<form method="post" class="form" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.student_id) }}
+  {{ field(form.concern, rows=6, hint="10 to 1000 characters.") }}
+  {{ form.submit(class="btn") }}
+</form>
+{% endblock %}

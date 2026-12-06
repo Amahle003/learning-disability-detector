@@ -1,0 +1,65 @@
+{% from "_macros.html" import csrf %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Welcome{% endblock %} - LD Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/prefs.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('main.index') }}">LD Detector</a>
+    <nav aria-label="Main">
+      {% if current_user.is_authenticated %}
+        {% if current_user.role == 'student' %}
+          <a href="{{ url_for('student.dashboard') }}">My results</a>
+          <a href="{{ url_for('student.take_assessment') }}">Take the questionnaire</a>
+        {% elif current_user.role == 'lecturer' %}
+          <a href="{{ url_for('lecturer.dashboard') }}">Students</a>
+          <a href="{{ url_for('lecturer.new_referral') }}">Refer a student</a>
+        {% else %}
+          <a href="{{ url_for('support.dashboard') }}">Caseload</a>
+          <a href="{{ url_for('support.referrals') }}">Referrals</a>
+          <a href="{{ url_for('support.staff') }}">Staff accounts</a>
+          <a href="{{ url_for('support.audit') }}">Audit log</a>
+        {% endif %}
+        <span class="who">{{ current_user.name }} ({{ current_user.role }})</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          {{ csrf() }}<button class="linkbtn" type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a href="{{ url_for('auth.register') }}">Create account</a>
+      {% endif %}
+    </nav>
+    <details class="comfort">
+      <summary>Reading comfort</summary>
+      <div class="comfort-menu">
+        <label><input type="checkbox" data-pref="large"> Larger text</label>
+        <label><input type="checkbox" data-pref="spaced"> Extra spacing</label>
+        <label><input type="checkbox" data-pref="tint"> Tinted background</label>
+      </div>
+    </details>
+  </header>
+
+  <main id="main" class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    <p>This is a screening aid. It can point to possible difficulties but cannot diagnose a learning disability. Only a qualified professional can do that.</p>
+  </footer>
+</body>
+</html>

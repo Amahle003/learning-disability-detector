@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}My result{% endblock %}
+{% block content %}
+<h1>Your result</h1>
+<p class="hint">Completed {{ assessment.created_at|datetime }}. Support status: {{ assessment.status_label }}.</p>
+
+{% include "_result.html" %}
+
+{% set flagged = [] %}
+{% for key, s in result.domains.items() if s.band != 'low' %}{% set _ = flagged.append(key) %}{% endfor %}
+{% if flagged %}
+<section>
+  <h2>Tips that may help</h2>
+  {% for key in flagged %}
+    <h3>{{ DOMAINS[key].label }}</h3>
+    <ul>{% for tip in DOMAINS[key].student_tips %}<li>{{ tip }}</li>{% endfor %}</ul>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>What to do next</h2>
+  <p>This questionnaire can't diagnose anything. If your result matches how studying feels, contact your institution's disability or learning support office. They can explain the options, including a formal assessment and reasonable adjustments.</p>
+  <p><a href="{{ url_for('student.dashboard') }}">Back to my results</a></p>
+</section>
+{% endblock %}

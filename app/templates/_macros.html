@@ -1,0 +1,32 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field(f, hint=None) %}
+<div class="field">
+  {{ f.label }}
+  {{ f(**kwargs) }}
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+  {% for e in f.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+</div>
+{% endmacro %}
+
+{# One bar per area. Ticks mark where "moderate" (35%) and "elevated" (60%) begin. #}
+{% macro domain_bars(result, show_scores=False) %}
+<ul class="bars">
+  {% for key, d in DOMAINS.items() %}
+    {% set s = result.domains[key] %}
+    <li class="bar-row band-{{ s.band }}">
+      <div class="bar-head">
+        <span class="bar-name">{{ d.label }}<span class="muted">Linked to {{ d.related_to }}</span></span>
+        <span class="tag tag-{{ s.band }}">{{ s.band|band_label }}{% if show_scores %}: {{ s.score }}/{{ s.max }}{% endif %}</span>
+      </div>
+      <svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img"
+           aria-label="{{ d.label }}: {{ s.percent|round|int }} percent, {{ s.band }}">
+        <rect class="track" width="100" height="10"/>
+        <rect class="fill" width="{{ s.percent }}" height="10"/>
+        <line class="tick" x1="35" x2="35" y1="0" y2="10" vector-effect="non-scaling-stroke"/>
+        <line class="tick" x1="60" x2="60" y1="0" y2="10" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </li>
+  {% endfor %}
+</ul>
+{% endmacro %}

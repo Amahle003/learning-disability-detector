@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Questionnaire{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='js/assessment.js') }}" defer></script>{% endblock %}
+{% block content %}
+<h1>Questionnaire</h1>
+<p>For each statement, pick how often it is true for you. There are no right or wrong answers, so go with your first instinct.</p>
+
+<form method="post" id="assessment-form" data-total="{{ questions|length }}">
+  {{ csrf() }}
+  <div class="progress-bar">
+    <progress id="progress" max="{{ questions|length }}" value="0">0 answered</progress>
+    <span id="progress-text" aria-live="polite">0 of {{ questions|length }} answered</span>
+  </div>
+
+  {% set ns = namespace(current=None) %}
+  {% for q in questions %}
+    {% if q.domain != ns.current %}
+      {% set ns.current = q.domain %}
+      <h2 class="domain-title">{{ DOMAINS[q.domain].label }}</h2>
+      <p class="hint">{{ DOMAINS[q.domain].intro }}</p>
+    {% endif %}
+    <fieldset class="q">
+      <legend>{{ q.text }}</legend>
+      <div class="choices">
+        {% for value, label in scale %}
+          <label class="choice">
+            <input type="radio" name="{{ q.id }}" value="{{ value }}" required {% if answers.get(q.id) == value|string %}checked{% endif %}>
+            <span>{{ label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+
+  <p><button class="btn" type="submit">See my results</button></p>
+</form>
+{% endblock %}

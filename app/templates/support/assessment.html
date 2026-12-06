@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field %}
+{% block title %}Case: {{ assessment.student.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('support.dashboard') }}">Back to caseload</a></p>
+<h1>{{ assessment.student.name }}</h1>
+<p class="hint">{{ assessment.student.email }}. Completed {{ assessment.created_at|datetime }}. Shares with lecturers: {{ 'yes' if assessment.student.share_with_lecturers else 'no' }}.</p>
+
+{% with show_scores=true %}{% include "_result.html" %}{% endwith %}
+
+<section class="panel">
+  <h2>Status</h2>
+  <form method="post" action="{{ url_for('support.set_status', assessment_id=assessment.id) }}" class="inline-form">
+    {{ status_form.hidden_tag() }}
+    {{ status_form.status.label }} {{ status_form.status() }}
+    {{ status_form.submit(class="btn secondary") }}
+  </form>
+</section>
+
+<section>
+  <h2>Notes</h2>
+  <form method="post" action="{{ url_for('support.add_note', assessment_id=assessment.id) }}" class="form">
+    {{ note_form.hidden_tag() }}
+    {{ field(note_form.body, rows=4) }}
+    {{ note_form.submit(class="btn") }}
+  </form>
+  {% for n in assessment.notes %}
+    <article class="note">
+      <p>{{ n.body }}</p>
+      <p class="hint">{{ n.author.name }}, {{ n.created_at|datetime }}</p>
+    </article>
+  {% else %}
+    <p class="empty">No notes yet.</p>
+  {% endfor %}
+</section>
+
+{% if others %}
+<section>
+  <h2>Earlier questionnaires from this student</h2>
+  <ul>{% for o in others %}<li><a href="{{ url_for('support.assessment_detail', assessment_id=o.id) }}">{{ o.created_at|date }}</a> ({{ o.risk_level|band_label }})</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

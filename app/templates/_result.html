@@ -1,0 +1,11 @@
+{% from "_macros.html" import domain_bars %}
+<section>
+  <h2>Summary</h2>
+  <p class="lead">{{ result.summary }}</p>
+  <p>Overall level of indicators: <span class="tag tag-{{ result.risk_level }}">{{ result.risk_level|band_label }}</span></p>
+</section>
+<section>
+  <h2>Indicators by area</h2>
+  {{ domain_bars(result, show_scores=show_scores|default(false)) }}
+  <p class="hint">Marks on each bar show where moderate (35%) and elevated (60%) begin.</p>
+</section>
